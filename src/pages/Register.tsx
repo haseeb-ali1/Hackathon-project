@@ -2,40 +2,42 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { toast } from "@/hooks/use-toast";
+import { apiService } from "@/services/api";
 
 export default function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>("");
   const navigate = useNavigate();
 
-  const handleRegister = async (data: { username?: string; email: string; password: string }) => {
+  const handleRegister = async (data: { username?: string; email: string; password: string; firstName?: string; lastName?: string }) => {
     setLoading(true);
     setError("");
 
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Mock successful registration
-      const mockUser = {
-        id: Date.now().toString(),
-        username: data.username || "newuser",
-        email: data.email,
-        score: 0,
-        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.username}`
-      };
+      if (!data.username || !data.firstName || !data.lastName) {
+        setError("All fields are required for registration.");
+        return;
+      }
 
-      // Store user data (in real app, this would be JWT)
-      localStorage.setItem('user', JSON.stringify(mockUser));
+      const response = await apiService.register({
+        username: data.username,
+        email: data.email,
+        password: data.password,
+        firstName: data.firstName,
+        lastName: data.lastName
+      });
+
+      // Store user data
+      localStorage.setItem('user', JSON.stringify(response.user));
       
       toast({
-        title: "Welcome to TechStack!",
+        title: "Welcome to Nexus Scribe!",
         description: "Your account has been created successfully.",
       });
 
       navigate('/feed');
-    } catch (err) {
-      setError("Failed to create account. Please try again.");
+    } catch (err: any) {
+      setError(err.message || "Failed to create account. Please try again.");
     } finally {
       setLoading(false);
     }

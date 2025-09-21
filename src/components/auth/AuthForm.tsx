@@ -9,7 +9,7 @@ import { Eye, EyeOff, Code } from "lucide-react";
 
 interface AuthFormProps {
   type: 'login' | 'register';
-  onSubmit: (data: { username?: string; email: string; password: string }) => Promise<void>;
+  onSubmit: (data: { username?: string; email: string; password: string; firstName?: string; lastName?: string }) => Promise<void>;
   loading?: boolean;
   error?: string;
 }
@@ -18,7 +18,9 @@ export function AuthForm({ type, onSubmit, loading = false, error }: AuthFormPro
   const [formData, setFormData] = useState({
     username: '',
     email: '',
-    password: ''
+    password: '',
+    firstName: '',
+    lastName: ''
   });
   const [showPassword, setShowPassword] = useState(false);
 
@@ -78,18 +80,47 @@ export function AuthForm({ type, onSubmit, loading = false, error }: AuthFormPro
               )}
 
               {type === 'register' && (
-                <div className="space-y-2">
-                  <Label htmlFor="username">Username</Label>
-                  <Input
-                    id="username"
-                    type="text"
-                    value={formData.username}
-                    onChange={handleChange('username')}
-                    placeholder="Choose a unique username"
-                    required
-                    className="bg-secondary/50 border-border/50 focus:border-primary"
-                  />
-                </div>
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="username">Username</Label>
+                    <Input
+                      id="username"
+                      type="text"
+                      value={formData.username}
+                      onChange={handleChange('username')}
+                      placeholder="Choose a unique username"
+                      required
+                      className="bg-secondary/50 border-border/50 focus:border-primary"
+                    />
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="firstName">First Name</Label>
+                      <Input
+                        id="firstName"
+                        type="text"
+                        value={formData.firstName}
+                        onChange={handleChange('firstName')}
+                        placeholder="First name"
+                        required
+                        className="bg-secondary/50 border-border/50 focus:border-primary"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="lastName">Last Name</Label>
+                      <Input
+                        id="lastName"
+                        type="text"
+                        value={formData.lastName}
+                        onChange={handleChange('lastName')}
+                        placeholder="Last name"
+                        required
+                        className="bg-secondary/50 border-border/50 focus:border-primary"
+                      />
+                    </div>
+                  </div>
+                </>
               )}
 
               <div className="space-y-2">

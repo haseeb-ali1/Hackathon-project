@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { toast } from "@/hooks/use-toast";
+import { apiService } from "@/services/api";
 
 export default function Login() {
   const [loading, setLoading] = useState(false);
@@ -13,20 +14,13 @@ export default function Login() {
     setError("");
 
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Mock successful login
-      const mockUser = {
-        id: "1",
-        username: "developer",
+      const response = await apiService.login({
         email: data.email,
-        score: 1250,
-        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.email}`
-      };
+        password: data.password
+      });
 
-      // Store user data (in real app, this would be JWT)
-      localStorage.setItem('user', JSON.stringify(mockUser));
+      // Store user data
+      localStorage.setItem('user', JSON.stringify(response.user));
       
       toast({
         title: "Welcome back!",
@@ -34,8 +28,8 @@ export default function Login() {
       });
 
       navigate('/feed');
-    } catch (err) {
-      setError("Invalid email or password. Please try again.");
+    } catch (err: any) {
+      setError(err.message || "Invalid email or password. Please try again.");
     } finally {
       setLoading(false);
     }
